@@ -165,14 +165,18 @@ for _, search in ipairs({ "vec", "no_matching_documentation" }) do
 	assert(not vim.api.nvim_buf_is_valid(prompt_bufnr), "empty selection did not close the picker")
 end
 
-local loaded_plenary = package.loaded.plenary
-local preload_plenary = package.preload.plenary
-package.loaded.plenary = nil
-package.preload.plenary = function()
-	error("plenary is not installed")
+local loaded_pickers = package.loaded["telescope.pickers"]
+local preload_pickers = package.preload["telescope.pickers"]
+package.loaded["telescope.pickers"] = nil
+package.preload["telescope.pickers"] = function()
+	error("telescope.pickers is unavailable")
 end
+
 local available, dependency_error = backend.is_available()
-assert(not available and dependency_error:find("plenary.nvim", 1, true), "missing Plenary was not reported")
+assert(
+	not available and dependency_error and dependency_error:find("pickers", 1, true),
+	"missing Telescope pickers module not reported"
+)
 local notification
 local notify = vim.notify
 vim.notify = function(message)
@@ -180,12 +184,13 @@ vim.notify = function(message)
 end
 backend.open({ items = items })
 assert(
-	notification and notification:find("plenary.nvim", 1, true),
-	"opening without Plenary must report the dependency"
+	notification and notification:find("pickers", 1, true),
+	"opening without Telescope pickers module must report the dependency"
 )
+
 vim.notify = notify
-package.loaded.plenary = loaded_plenary
-package.preload.plenary = preload_plenary
+package.loaded["telescope.pickers"] = loaded_pickers
+package.preload["telescope.pickers"] = preload_pickers
 
 print("Telescope picker tests passed")
 vim.cmd("qa!")
