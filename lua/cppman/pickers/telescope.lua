@@ -8,10 +8,6 @@ function M.is_available()
 	if not ok then
 		return false, "telescope.nvim not found"
 	end
-	local ok_plenary = pcall(require, "plenary")
-	if not ok_plenary then
-		return false, "plenary.nvim not found (required by telescope.nvim)"
-	end
 	local ok_pickers = pcall(require, "telescope.pickers")
 	if not ok_pickers then
 		return false, "telescope.nvim found but pickers module unavailable"
